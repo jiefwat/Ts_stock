@@ -1,0 +1,7 @@
+required_modules:
+  - market_analysis
+  - portfolio_analysis
+  - opportunity_analysis
+optional_modules:
+  - stock_analysis
+default_mode: generate

@@ -41,6 +41,8 @@ def test_run_module_generates_config_scoped_artifacts_and_normalized_payload(tmp
     assert workspace_payload["prices"] == {
         "000001": 10.81,
         "300308": 128.4,
+        "603019": 52.6,
+        "002594": 248.3,
     }
     assert workspace_payload["holdings"] == [
         {

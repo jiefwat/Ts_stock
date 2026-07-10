@@ -8,7 +8,7 @@ from typing import Any
 
 from stock_system.config import ROOT
 from stock_system.orchestrator.registry import MODULE_REGISTRY
-from stock_system.orchestrator.scheduler import FULL_RUN_ORDER
+from stock_system.orchestrator.scheduler import FULL_RUN_ORDER, resolve_execution_path
 from stock_system.orchestrator.state_store import StateStore
 
 
@@ -24,13 +24,18 @@ def resolve_runner(module_name: str) -> RunnerCallable:
     return runner
 
 
-def run_module(module_name: str, profile: str, base_dir: Path | str) -> dict[str, Any]:
+def run_module(
+    module_name: str,
+    profile: str,
+    base_dir: Path | str,
+    **runner_kwargs: Any,
+) -> dict[str, Any]:
     resolved_base_dir = Path(base_dir)
     if module_name == "data_ingestion":
         ensure_sample_raw_present(resolved_base_dir)
 
     runner = resolve_runner(module_name)
-    result = runner(profile=profile, base_dir=resolved_base_dir)
+    result = runner(profile=profile, base_dir=resolved_base_dir, **runner_kwargs)
 
     status_payload = _status_payload(result)
     persisted_status = _persisted_status_payload(result, status_payload)
@@ -46,11 +51,19 @@ def run_module(module_name: str, profile: str, base_dir: Path | str) -> dict[str
     return result
 
 
-def run_pipeline_until(module_name: str, profile: str, base_dir: Path | str) -> list[dict[str, Any]]:
+def run_pipeline_until(
+    module_name: str,
+    profile: str,
+    base_dir: Path | str,
+    **runner_kwargs: Any,
+) -> list[dict[str, Any]]:
     resolved_base_dir = Path(base_dir)
     records: list[dict[str, Any]] = []
-    for current_module in _pipeline_prefix(module_name):
-        records.append(run_module(current_module, profile=profile, base_dir=resolved_base_dir))
+    for current_module in resolve_execution_path(module_name):
+        kwargs = runner_kwargs if current_module == module_name else {}
+        records.append(
+            run_module(current_module, profile=profile, base_dir=resolved_base_dir, **kwargs)
+        )
     return records
 
 
@@ -100,10 +113,3 @@ def ensure_sample_raw_present(base_dir: Path | str) -> None:
     source = ROOT / "data" / "raw" / "sample"
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(source, target, dirs_exist_ok=True)
-
-
-def _pipeline_prefix(module_name: str) -> list[str]:
-    if module_name not in FULL_RUN_ORDER:
-        raise KeyError(module_name)
-    stop_index = FULL_RUN_ORDER.index(module_name) + 1
-    return FULL_RUN_ORDER[:stop_index]

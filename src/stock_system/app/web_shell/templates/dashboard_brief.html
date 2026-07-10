@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block title %}晨报 - Stock System{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-header">
+    <div>
+      <span class="eyebrow">Morning Brief</span>
+      <h2>{{ payload.summary.headline }}</h2>
+      <p>晨报模块只消费公开产物，不重算底层分数；这里可以生成、dry-run、模拟发送，并看到降级说明。</p>
+    </div>
+    <div class="status-pill">
+      <span>Send</span>
+      <strong>{{ payload.summary.send_status if payload.summary.send_status is defined else "not_sent" }}</strong>
+    </div>
+  </div>
+
+  <div class="actions">
+    <form method="post" action="/actions/morning-brief/generate">
+      <button class="button" type="submit">生成晨报</button>
+    </form>
+    <form method="post" action="/actions/morning-brief/dry-run">
+      <button class="button secondary" type="submit">dry-run</button>
+    </form>
+    <form method="post" action="/actions/morning-brief/send">
+      <button class="button secondary" type="submit">模拟发送</button>
+    </form>
+  </div>
+</section>
+
+<section class="split-grid">
+  <article class="panel stack">
+    <div>
+      <h3>可编辑预览</h3>
+      <textarea class="textarea">{{ brief_markdown }}</textarea>
+    </div>
+  </article>
+  <article class="panel stack">
+    <div>
+      <h3>HTML Preview</h3>
+      <div class="inline-item">{{ preview_html | safe }}</div>
+    </div>
+    <div>
+      <h3>发送状态</h3>
+      <div class="inline-list">
+        <div class="inline-item">send_status: {{ payload.summary.send_status if payload.summary.send_status is defined else "not_sent" }}</div>
+        <div class="inline-item">dry_run_status: {{ payload.summary.dry_run_status if payload.summary.dry_run_status is defined else "ready" }}</div>
+        <div class="inline-item">missing_data_count: {{ payload.summary.missing_data_count if payload.summary.missing_data_count is defined else 0 }}</div>
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}

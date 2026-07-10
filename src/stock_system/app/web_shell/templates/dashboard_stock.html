@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+
+{% block title %}个股分析 - Stock System{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-header">
+    <div>
+      <span class="eyebrow">Stock Drilldown</span>
+      <h2>{{ payload.summary.headline }}</h2>
+      <p>单股页面先给输入，再给六维证据、触发位和失效位，支持独立重跑，不依赖整条大流水线全部完成。</p>
+    </div>
+    <div class="status-pill">
+      <span>Score</span>
+      <strong>{{ payload.summary.composite_score if payload.summary.composite_score is defined else 0 }}</strong>
+    </div>
+  </div>
+
+  <form method="post" action="/actions/stock-analysis" class="input-row">
+    <div class="field">
+      <input type="text" name="stock_code" value="{{ requested_stock_code }}" placeholder="输入股票代码，例如 300308">
+    </div>
+    <button class="button" type="submit">重跑个股分析</button>
+  </form>
+
+  <div class="metric-grid">
+    <div class="metric">
+      <small>股票</small>
+      <strong>{{ payload.summary.stock_code if payload.summary.stock_code is defined else "--" }}</strong>
+    </div>
+    <div class="metric">
+      <small>名称</small>
+      <strong>{{ payload.summary.stock_name if payload.summary.stock_name is defined else "--" }}</strong>
+    </div>
+    <div class="metric">
+      <small>触发价</small>
+      <strong>{{ payload.summary.trigger_price if payload.summary.trigger_price is defined else "--" }}</strong>
+    </div>
+    <div class="metric">
+      <small>失效价</small>
+      <strong>{{ payload.summary.invalidation_price if payload.summary.invalidation_price is defined else "--" }}</strong>
+    </div>
+    <div class="metric">
+      <small>完整度</small>
+      <strong>{{ payload.summary.completeness_score if payload.summary.completeness_score is defined else 0 }}</strong>
+    </div>
+  </div>
+</section>
+
+{% set dimension_matches = payload.sections | selectattr("key", "equalto", "dimensions") | list %}
+{% set dimensions = dimension_matches[0] if dimension_matches else none %}
+<section class="table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>维度</th>
+        <th>状态</th>
+        <th>分数</th>
+        <th>证据</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in dimensions.rows if dimensions %}
+      <tr>
+        <td>{{ row.title }}</td>
+        <td>{{ row.status }}</td>
+        <td>{{ row.score }} / {{ row.max_score }}</td>
+        <td>{{ row.evidence | join("；") }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="4">还没有个股分析结果，先输入股票代码并触发一次分析。</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="actions">
+  {% for action in payload.actions %}
+  <a class="button secondary" href="{{ action.href }}">{{ action.label }}</a>
+  {% endfor %}
+</div>
+{% endblock %}

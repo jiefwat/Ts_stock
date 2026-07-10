@@ -1,0 +1,28 @@
+workspace_snapshot: latest-market-snapshot.json
+market_module: market_analysis
+weights:
+  theme_alignment: 40
+  momentum_setup: 35
+  price_location: 25
+candidates:
+  - code: "603019"
+    name: "中科曙光"
+    sector: "算力"
+    baseline_score: 78
+    reasoning: "算力主线延续时，这类中军品种更适合做确认型观察。"
+    trigger_price: 53.4
+    invalidation_price: 50.8
+  - code: "002594"
+    name: "比亚迪"
+    sector: "新能源"
+    baseline_score: 66
+    reasoning: "新能源不是当日最强方向，只保留低优先级反抽观察。"
+    trigger_price: 252.0
+    invalidation_price: 241.5
+  - code: "300308"
+    name: "中际旭创"
+    sector: "算力"
+    baseline_score: 80
+    reasoning: "强主线龙头仍强，但当前已经在持仓中，机会池只做排除记录。"
+    trigger_price: 129.5
+    invalidation_price: 121.0

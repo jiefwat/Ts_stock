@@ -12,7 +12,7 @@ from conftest import seed_sample_raw, seed_sample_run_outputs
 from stock_system.app.api_facade.service import read_latest_result
 from stock_system.orchestrator.registry import MODULE_REGISTRY
 from stock_system.orchestrator.runner import resolve_runner, run_full_pipeline, run_module, run_pipeline_until
-from stock_system.orchestrator.scheduler import FULL_RUN_ORDER
+from stock_system.orchestrator.scheduler import FULL_RUN_ORDER, resolve_execution_path
 from stock_system.orchestrator.state_store import StateStore
 
 
@@ -49,6 +49,18 @@ def _module_result(
             "portfolio_analysis",
             "stock_system.modules.portfolio_analysis.runner:run_module",
         ),
+        (
+            "stock_analysis",
+            "stock_system.modules.stock_analysis.runner:run_module",
+        ),
+        (
+            "opportunity_analysis",
+            "stock_system.modules.opportunity_analysis.runner:run_module",
+        ),
+        (
+            "morning_brief",
+            "stock_system.modules.morning_brief.runner:run_module",
+        ),
     ],
 )
 def test_module_registry_contains_foundation_modules(module_name: str, import_path: str) -> None:
@@ -57,6 +69,18 @@ def test_module_registry_contains_foundation_modules(module_name: str, import_pa
 
 def test_full_run_order_matches_registry_contract() -> None:
     assert FULL_RUN_ORDER == [
+        "data_ingestion",
+        "market_analysis",
+        "stock_analysis",
+        "opportunity_analysis",
+        "portfolio_analysis",
+        "morning_brief",
+    ]
+
+
+def test_resolve_execution_path_respects_independent_module_dependencies() -> None:
+    assert resolve_execution_path("stock_analysis") == ["data_ingestion", "stock_analysis"]
+    assert resolve_execution_path("portfolio_analysis") == [
         "data_ingestion",
         "market_analysis",
         "portfolio_analysis",
@@ -215,7 +239,7 @@ def test_run_full_pipeline_executes_foundation_modules(tmp_path: Path) -> None:
     records = run_full_pipeline(profile="local", base_dir=tmp_path)
 
     assert [record["module"] for record in records] == FULL_RUN_ORDER
-    assert (tmp_path / "data" / "outputs" / "portfolio_analysis").exists()
+    assert (tmp_path / "data" / "outputs" / "morning_brief").exists()
 
 
 def test_run_pipeline_until_executes_upstream_modules(tmp_path: Path) -> None:
@@ -224,6 +248,20 @@ def test_run_pipeline_until_executes_upstream_modules(tmp_path: Path) -> None:
     records = run_pipeline_until("market_analysis", profile="local", base_dir=tmp_path)
 
     assert [record["module"] for record in records] == ["data_ingestion", "market_analysis"]
+
+
+def test_run_pipeline_until_supports_stock_specific_kwargs(tmp_path: Path) -> None:
+    seed_sample_raw(tmp_path)
+
+    records = run_pipeline_until(
+        "stock_analysis",
+        profile="local",
+        base_dir=tmp_path,
+        stock_code="300308",
+    )
+
+    assert [record["module"] for record in records] == ["data_ingestion", "stock_analysis"]
+    assert records[-1]["result"]["summary"]["stock_code"] == "300308"
 
 
 def test_read_latest_result_reads_result_json(tmp_path: Path) -> None:

@@ -71,6 +71,9 @@ def test_full_run_stays_in_bootstrap_scope(tmp_path: Path):
     assert [record["module"] for record in payload["records"]] == [
         "data_ingestion",
         "market_analysis",
+        "stock_analysis",
+        "opportunity_analysis",
         "portfolio_analysis",
+        "morning_brief",
     ]
-    assert (workdir / "data" / "outputs" / "portfolio_analysis").exists()
+    assert (workdir / "data" / "outputs" / "morning_brief").exists()

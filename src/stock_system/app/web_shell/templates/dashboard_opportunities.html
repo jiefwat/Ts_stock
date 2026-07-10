@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+
+{% block title %}每日机会 - Stock System{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-header">
+    <div>
+      <span class="eyebrow">Opportunity Pool</span>
+      <h2>{{ payload.summary.headline }}</h2>
+      <p>这里只表达观察优先级，不表达必涨判断。先给过滤和权重，再给候选和排除记录。</p>
+    </div>
+    <div class="status-pill">
+      <span>Candidates</span>
+      <strong>{{ payload.summary.candidate_count if payload.summary.candidate_count is defined else 0 }}</strong>
+    </div>
+  </div>
+
+  <div class="actions">
+    <form method="post" action="/actions/rerun/opportunity_analysis">
+      <button class="button" type="submit">重跑机会模块</button>
+    </form>
+  </div>
+</section>
+
+{% set filter_matches = payload.sections | selectattr("key", "equalto", "filters") | list %}
+{% set filters = filter_matches[0] if filter_matches else none %}
+{% set candidate_matches = payload.sections | selectattr("key", "equalto", "candidates") | list %}
+{% set candidates = candidate_matches[0] if candidate_matches else none %}
+{% set exclusion_matches = payload.sections | selectattr("key", "equalto", "exclusions") | list %}
+{% set exclusions = exclusion_matches[0] if exclusion_matches else none %}
+
+<section class="panel-grid">
+  <article class="panel">
+    <h3>权重配置</h3>
+    <div class="inline-list">
+      {% if filters %}
+      {% for key, value in filters.weights.items() %}
+      <div class="inline-item">{{ key }}: {{ value }}</div>
+      {% endfor %}
+      {% else %}
+      <div class="inline-item">等待首次运行</div>
+      {% endif %}
+    </div>
+  </article>
+  <article class="panel">
+    <h3>排除记录</h3>
+    <div class="inline-list">
+      {% for row in exclusions.rows if exclusions %}
+      <div class="inline-item">{{ row.code }} - {{ row.reason }}</div>
+      {% else %}
+      <div class="inline-item">暂无排除项</div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>代码</th>
+        <th>名称</th>
+        <th>置信度</th>
+        <th>触发条件</th>
+        <th>动作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in candidates.rows if candidates %}
+      <tr>
+        <td>{{ row.code }}</td>
+        <td>{{ row.name }}</td>
+        <td>{{ row.confidence_score }}</td>
+        <td>{{ row.trigger_condition }}</td>
+        <td><a href="/stock-analysis?stock_code={{ row.code }}">转到个股分析</a></td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5">还没有机会池结果，先重跑模块。</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

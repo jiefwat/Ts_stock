@@ -1,0 +1,89 @@
+workspace_snapshot: latest-market-snapshot.json
+default_stock_code: "300308"
+stocks:
+  "300308":
+    name: "中际旭创"
+    sector: "算力"
+    trigger_price: 129.5
+    invalidation_price: 121.0
+    dimensions:
+      funds:
+        score: 16
+        max_score: 20
+        status: "positive"
+        evidence:
+          - "主线资金仍在算力链集中，龙头承接没有被破坏。"
+          - "高位震荡后没有放出失控量，说明筹码还算稳定。"
+      price_action:
+        score: 15
+        max_score: 20
+        status: "positive"
+        evidence:
+          - "价格仍站在关键均线带上方，趋势没有被破坏。"
+          - "回撤后反抽力度尚可，更适合等确认而不是追涨。"
+      fundamentals:
+        score: 13
+        max_score: 15
+        status: "positive"
+        evidence:
+          - "高景气赛道下的业绩兑现预期仍然存在。"
+      sentiment:
+        score: 10
+        max_score: 15
+        status: "neutral"
+        evidence:
+          - "舆情偏热，但还没到明显一致性失真的阶段。"
+      filings:
+        score: 9
+        max_score: 15
+        status: "neutral"
+        evidence:
+          - "财报关注点在订单兑现和利润率稳定性。"
+      sector_context:
+        score: 14
+        max_score: 15
+        status: "positive"
+        evidence:
+          - "所属算力方向仍在当天强势主题列表里。"
+  "000001":
+    name: "平安银行"
+    sector: "银行"
+    trigger_price: 10.95
+    invalidation_price: 10.45
+    dimensions:
+      funds:
+        score: 10
+        max_score: 20
+        status: "neutral"
+        evidence:
+          - "资金更偏防守，进攻性有限。"
+      price_action:
+        score: 11
+        max_score: 20
+        status: "neutral"
+        evidence:
+          - "价格波动较低，更多体现为稳态持有而非进攻突破。"
+      fundamentals:
+        score: 12
+        max_score: 15
+        status: "positive"
+        evidence:
+          - "基本面预期偏稳，但缺少高弹性催化。"
+      sentiment:
+        score: 7
+        max_score: 15
+        status: "neutral"
+        evidence:
+          - "市场讨论度较低，更像防守底仓。"
+      filings:
+        score: 10
+        max_score: 15
+        status: "neutral"
+        evidence:
+          - "财报关注净息差和资产质量变化。"
+      sector_context:
+        score: 8
+        max_score: 15
+        status: "neutral"
+        evidence:
+          - "银行方向当前不是主线，只能当作低波配置。"

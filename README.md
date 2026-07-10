@@ -2,13 +2,16 @@
 
 Requires Python 3.12 or newer.
 
-This repo now ships the first working foundation slice of the modular stock analysis system:
+This repo now ships the second working slice of the modular stock analysis system:
 
 - `data_ingestion`
 - `market_analysis`
+- `stock_analysis`
+- `opportunity_analysis`
 - `portfolio_analysis`
+- `morning_brief`
 - orchestrated CLI reruns
-- thin FastAPI shell for market / portfolio / run center
+- thin FastAPI shell for market / portfolio / stock / opportunities / brief / run center
 
 ## Local setup
 
@@ -34,11 +37,22 @@ Then open:
 
 - `/` for the market dashboard
 - `/portfolio` for the portfolio action desk
+- `/stock-analysis` for ad hoc single-stock drilldown
+- `/opportunities` for the ranked observation pool
+- `/morning-brief` for generate / dry-run / send-preview flows
 - `/run-center` for module status and rerun controls
+
+## Useful reruns
+
+```bash
+stock-system rerun-module stock_analysis --profile local --base-dir ./demo-workdir --stock-code 300308
+stock-system rerun-module morning_brief --profile local --base-dir ./demo-workdir --mode dry-run
+```
 
 ## Notes
 
 - Module artifacts land under `data/outputs/<module>/<run_id>/`
 - Normalized upstream workspace lives at `data/workspace/latest-market-snapshot.json`
 - The web shell reads artifacts only; analysis logic stays inside each module package
-- Later modules such as `stock_analysis`, `opportunity_analysis`, and `morning_brief` can be added without rewriting the current three-module slice
+- `stock_analysis` supports an ad hoc single-stock path and does not require a full daily run first
+- `morning_brief` only composes public module outputs; it does not recompute base analysis logic

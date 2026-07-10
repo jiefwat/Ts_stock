@@ -26,6 +26,7 @@
       <span>状态</span>
       <strong class="status-{{ status.status }}">{{ status.status }}</strong>
     </p>
+    <p class="footnote">latest_success_run_id: {{ status.latest_success_run_id if status.latest_success_run_id is defined else "n/a" }}</p>
     <div class="actions">
       <form method="post" action="/actions/rerun/{{ status.module }}">
         <button class="button" type="submit">重跑到这里</button>

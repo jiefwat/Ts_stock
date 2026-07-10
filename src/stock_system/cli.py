@@ -29,6 +29,8 @@ def build_parser() -> argparse.ArgumentParser:
     rerun.add_argument("module")
     rerun.add_argument("--profile", default="local")
     rerun.add_argument("--base-dir", default=".")
+    rerun.add_argument("--stock-code")
+    rerun.add_argument("--mode", choices=["generate", "dry-run", "send"])
 
     return parser
 
@@ -44,7 +46,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "rerun-module":
-        records = run_pipeline_until(args.module, profile=args.profile, base_dir=base_dir)
+        runner_kwargs = {
+            key: value
+            for key, value in {
+                "stock_code": args.stock_code,
+                "mode": args.mode,
+            }.items()
+            if value is not None
+        }
+        records = run_pipeline_until(
+            args.module,
+            profile=args.profile,
+            base_dir=base_dir,
+            **runner_kwargs,
+        )
         print(json.dumps({"records": records}, ensure_ascii=False, indent=2))
         return 0
 
