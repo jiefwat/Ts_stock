@@ -27,14 +27,15 @@ def run_module(module_name: str, profile: str, base_dir: Path | str) -> dict[str
     result = runner(profile=profile, base_dir=resolved_base_dir)
 
     status_payload = _status_payload(result)
-    run_id = status_payload.get("run_id")
+    persisted_status = _persisted_status_payload(result, status_payload)
+    run_id = persisted_status.get("run_id")
 
     store = StateStore(resolved_base_dir)
     if run_id:
-        store.write_run_status(module_name, str(run_id), status_payload)
+        store.write_run_status(module_name, str(run_id), persisted_status)
 
     if status_payload.get("status") in _LATEST_SUCCESS_STATUSES:
-        store.write_latest_success(module_name, _latest_success_pointer(result, status_payload))
+        store.write_latest_success(module_name, _latest_success_pointer(result, persisted_status))
 
     return result
 
@@ -56,3 +57,12 @@ def _latest_success_pointer(
         "status": status_payload.get("status"),
         "artifact_dir": result.get("artifact_dir"),
     }
+
+
+def _persisted_status_payload(
+    result: Mapping[str, Any],
+    status_payload: Mapping[str, Any],
+) -> dict[str, Any]:
+    persisted = dict(status_payload)
+    persisted.setdefault("module", result.get("module"))
+    return persisted

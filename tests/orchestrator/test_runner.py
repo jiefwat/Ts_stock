@@ -26,7 +26,6 @@ def _module_result(
         "profile": profile,
         "artifact_dir": artifact_dir,
         "status": {
-            "module": "market_analysis",
             "run_id": run_id,
             "status": status,
         },
@@ -140,7 +139,7 @@ def test_run_module_updates_latest_success_for_successful_statuses(
     }
 
 
-def test_run_module_persists_status_payload_under_run_id(
+def test_run_module_with_top_level_module_and_minimal_nested_status_persists_expected_state(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
