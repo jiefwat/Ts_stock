@@ -18,3 +18,11 @@ def load_yaml(path: Path | str) -> dict[str, Any]:
     if not isinstance(payload, Mapping):
         raise ValueError(f"YAML at {Path(path)} must be a mapping")
     return dict(payload)
+
+
+def load_profile_config(profile: str) -> dict[str, Any]:
+    return load_yaml(ROOT / "configs" / "profiles" / f"{profile}.yaml")
+
+
+def load_module_config(module_name: str) -> dict[str, Any]:
+    return load_yaml(ROOT / "configs" / "modules" / f"{module_name}.yaml")

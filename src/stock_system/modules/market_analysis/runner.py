@@ -23,6 +23,7 @@ def run_module(profile: str, base_dir: Path | str) -> dict[str, object]:
 
     run_id = f"run-{uuid4().hex[:12]}"
     artifact_dir = outputs_dir / MODULE_NAME / run_id
+    summary_path = artifact_dir / "summary.md"
     ended_at = iso_now()
     duration_ms = _duration_ms(started_at, ended_at)
 
@@ -33,13 +34,13 @@ def run_module(profile: str, base_dir: Path | str) -> dict[str, object]:
         started_at=started_at,
         ended_at=ended_at,
         duration_ms=duration_ms,
-        data_freshness=str(snapshot["trade_date"]),
+        data_freshness=snapshot.trade_date,
     )
     result = MarketAnalysisResult(
         module=MODULE_NAME,
         run_id=run_id,
-        trade_date=str(snapshot["trade_date"]),
-        as_of=str(snapshot["as_of"]),
+        trade_date=snapshot.trade_date,
+        as_of=snapshot.as_of,
         inputs={
             "profile": profile,
             "workspace_snapshot": str(workspace_path),
@@ -50,6 +51,7 @@ def run_module(profile: str, base_dir: Path | str) -> dict[str, object]:
         actions=actions,
         artifacts={
             "workspace_snapshot": str(workspace_path),
+            "summary_md": str(summary_path),
         },
     )
 

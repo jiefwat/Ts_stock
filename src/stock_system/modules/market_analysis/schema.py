@@ -6,12 +6,12 @@ from pydantic import BaseModel, Field
 
 from stock_system.shared.contracts.base import BaseResult, ModuleStatus
 from stock_system.shared.contracts.market import MarketSummary
-
-
-class MarketSection(BaseModel):
-    key: str
-    title: str
-    details: dict[str, Any] = Field(default_factory=dict)
+from stock_system.shared.contracts.workspace import (
+    BreadthSnapshot,
+    HoldingSnapshot,
+    ThemeSnapshot,
+    WorkspaceSnapshot,
+)
 
 
 class MarketAction(BaseModel):
@@ -25,8 +25,11 @@ class MarketAnalysisResult(BaseResult):
 
 
 __all__ = [
+    "BreadthSnapshot",
+    "HoldingSnapshot",
     "MarketAction",
     "MarketAnalysisResult",
-    "MarketSection",
     "ModuleStatus",
+    "ThemeSnapshot",
+    "WorkspaceSnapshot",
 ]

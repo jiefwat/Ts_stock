@@ -1,21 +1,20 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
-from typing import Any
 
-from stock_system.modules.data_ingestion.inputs import load_module_config, load_profile
+from stock_system.config import load_module_config, load_profile_config
+from stock_system.shared.contracts.workspace import WorkspaceSnapshot
 
 
 MODULE_NAME = "market_analysis"
 
 
-def load_workspace_snapshot(path: Path) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
+def load_workspace_snapshot(path: Path) -> WorkspaceSnapshot:
+    return WorkspaceSnapshot.model_validate_json(path.read_text(encoding="utf-8"))
 
 
-def resolve_runtime_paths(base_dir: Path | str, profile: str) -> tuple[dict[str, Any], dict[str, Any], Path, Path]:
-    profile_config = load_profile(profile)
+def resolve_runtime_paths(base_dir: Path | str, profile: str) -> tuple[dict[str, object], dict[str, object], Path, Path]:
+    profile_config = load_profile_config(profile)
     module_config = load_module_config(MODULE_NAME)
     runtime_base_dir = Path(base_dir)
     workspace_dir = runtime_base_dir / str(profile_config["workspace_dir"])
