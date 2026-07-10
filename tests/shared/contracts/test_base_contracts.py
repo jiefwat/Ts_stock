@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from stock_system.config import load_yaml
 from stock_system.shared.contracts.base import BaseResult, ModuleStatus
-from stock_system.shared.utils.files import write_json_atomic
+from stock_system.shared.utils.files import write_json_atomic, write_text_atomic
 
 
 def test_base_result_defaults_contract_version_to_1_0() -> None:
@@ -103,3 +103,11 @@ def test_write_json_atomic_writes_pretty_json_with_trailing_newline(tmp_path) ->
         indent=2,
         sort_keys=True,
     ) + "\n"
+
+
+def test_write_text_atomic_persists_markdown_content(tmp_path) -> None:
+    path = tmp_path / "summary.md"
+
+    write_text_atomic(path, "# Summary\n\n- item\n")
+
+    assert path.read_text(encoding="utf-8") == "# Summary\n\n- item\n"

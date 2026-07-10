@@ -1,0 +1,4 @@
+workspace_snapshot: latest-market-snapshot.json
+market_module: market_analysis
+profit_guard_pct: 5.0
+leader_priority_boost: 2
