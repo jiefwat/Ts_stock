@@ -1,2 +1,8 @@
-.worktrees/
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
 .superpowers/
+.env
+.env.*
+data/outputs/
