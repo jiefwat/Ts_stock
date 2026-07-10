@@ -1,14 +1,20 @@
 import subprocess
-import sys
+import shutil
 from pathlib import Path
+
+import pytest
 
 
 def _bootstrap_venv(tmp_path: Path) -> Path:
     repo_root = Path(__file__).resolve().parents[1]
+    python = shutil.which("python3.12")
+    if python is None:
+        pytest.skip("python3.12 is required for the bootstrap smoke test")
+
     venv_dir = tmp_path / "venv"
     python_bin = venv_dir / "bin" / "python"
 
-    subprocess.run([sys.executable, "-m", "venv", str(venv_dir)], check=True)
+    subprocess.run([python, "-m", "venv", str(venv_dir)], check=True)
     subprocess.run(
         [str(python_bin), "-m", "pip", "install", "-q", "-e", ".[dev]"],
         check=True,
