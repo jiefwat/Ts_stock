@@ -15,13 +15,13 @@ if str(SRC) not in sys.path:
 
 def seed_sample_raw(base_dir: Path) -> Path:
     source = Path(__file__).resolve().parents[1] / "data" / "raw" / "sample"
-    target = base_dir / "raw" / "sample"
+    target = base_dir / "data" / "raw" / "sample"
     shutil.copytree(source, target, dirs_exist_ok=True)
     return target
 
 
 def seed_sample_run_outputs(base_dir: Path) -> Path:
-    run_dir = base_dir / "outputs" / "market_analysis" / "sample-run"
+    run_dir = base_dir / "data" / "outputs" / "market_analysis" / "sample-run"
     run_dir.mkdir(parents=True, exist_ok=True)
 
     (run_dir / "result.json").write_text(

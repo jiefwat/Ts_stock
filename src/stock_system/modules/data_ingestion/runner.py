@@ -8,7 +8,7 @@ from stock_system.modules.data_ingestion.analyzer import build_workspace_payload
 from stock_system.modules.data_ingestion.inputs import (
     load_holdings_rows,
     load_market_snapshot,
-    resolve_raw_inputs,
+    resolve_runtime_paths,
 )
 from stock_system.modules.data_ingestion.schema import DataIngestionResult, ModuleStatus
 from stock_system.modules.data_ingestion.writer import write_workspace
@@ -21,16 +21,15 @@ MODULE_NAME = "data_ingestion"
 
 def run_module(profile: str, base_dir: Path | str) -> dict[str, object]:
     started_at = iso_now()
-    resolved_base_dir = Path(base_dir)
-    profile_config, _, market_path, holdings_path = resolve_raw_inputs(profile)
+    _, _, market_path, holdings_path, workspace_dir, outputs_dir = resolve_runtime_paths(base_dir, profile)
 
     raw_market = load_market_snapshot(market_path)
     holdings_rows = load_holdings_rows(holdings_path)
     payload = build_workspace_payload(raw_market, holdings_rows)
-    workspace_path = write_workspace(resolved_base_dir, payload)
+    workspace_path = write_workspace(workspace_dir, payload)
 
     run_id = f"run-{uuid4().hex[:12]}"
-    artifact_dir = _artifact_dir(resolved_base_dir, profile_config, run_id)
+    artifact_dir = outputs_dir / MODULE_NAME / run_id
     ended_at = iso_now()
     duration_ms = _duration_ms(started_at, ended_at)
 
@@ -69,15 +68,11 @@ def run_module(profile: str, base_dir: Path | str) -> dict[str, object]:
 
     return {
         "module": MODULE_NAME,
+        "run_id": run_id,
         "artifact_dir": str(artifact_dir),
         "status": status.model_dump(mode="json"),
         "result": result.model_dump(mode="json"),
     }
-
-
-def _artifact_dir(base_dir: Path, profile_config: dict[str, object], run_id: str) -> Path:
-    outputs_dir = Path(str(profile_config.get("outputs_dir", "outputs"))).name
-    return base_dir / outputs_dir / MODULE_NAME / run_id
 
 
 def _duration_ms(started_at: str, ended_at: str) -> int:

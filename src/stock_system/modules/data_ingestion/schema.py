@@ -8,10 +8,11 @@ from stock_system.shared.contracts.base import BaseResult, ModuleStatus
 
 
 class HoldingRow(BaseModel):
-    symbol: str
+    code: str
     name: str
-    quantity: int | None = None
-    cost_basis: float | None = None
+    shares: int | None = None
+    cost_price: float | None = None
+    sector: str | None = None
 
 
 class WorkspacePayload(BaseModel):

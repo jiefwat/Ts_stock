@@ -10,15 +10,18 @@
   "themes": [
     {
       "name": "机器人",
-      "score": 91
+      "direction": "up",
+      "heat": 91
     },
     {
       "name": "算力",
-      "score": 87
+      "direction": "up",
+      "heat": 87
     },
     {
       "name": "新能源",
-      "score": 78
+      "direction": "watch",
+      "heat": 78
     }
   ],
   "prices": {

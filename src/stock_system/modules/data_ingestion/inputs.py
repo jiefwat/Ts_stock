@@ -25,10 +25,13 @@ def load_holdings_rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def resolve_raw_inputs(profile: str) -> tuple[dict[str, Any], dict[str, Any], Path, Path]:
+def resolve_runtime_paths(base_dir: Path | str, profile: str) -> tuple[dict[str, Any], dict[str, Any], Path, Path, Path, Path]:
     profile_config = load_profile(profile)
     module_config = load_module_config("data_ingestion")
-    raw_data_dir = ROOT / profile_config["raw_data_dir"]
+    runtime_base_dir = Path(base_dir)
+    raw_data_dir = runtime_base_dir / str(profile_config["raw_data_dir"])
+    workspace_dir = runtime_base_dir / str(profile_config["workspace_dir"])
+    outputs_dir = runtime_base_dir / str(profile_config["outputs_dir"])
     market_path = raw_data_dir / module_config["market_snapshot"]
     holdings_path = raw_data_dir / module_config["holdings_snapshot"]
-    return profile_config, module_config, market_path, holdings_path
+    return profile_config, module_config, market_path, holdings_path, workspace_dir, outputs_dir

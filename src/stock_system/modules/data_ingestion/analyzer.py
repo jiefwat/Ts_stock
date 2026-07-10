@@ -10,14 +10,22 @@ def build_workspace_payload(raw_market: dict[str, Any], holdings_rows: list[dict
         trade_date=str(raw_market["trade_date"]),
         as_of=str(raw_market["as_of"]),
         breadth={key: int(value) for key, value in dict(raw_market.get("breadth", {})).items()},
-        themes=list(raw_market.get("themes", [])),
+        themes=[
+            {
+                "name": str(theme["name"]),
+                "direction": str(theme["direction"]),
+                "heat": int(theme["heat"]),
+            }
+            for theme in raw_market.get("themes", [])
+        ],
         prices={symbol: float(price) for symbol, price in dict(raw_market.get("prices", {})).items()},
         holdings=[
             HoldingRow(
-                symbol=row["symbol"],
+                code=row["code"],
                 name=row["name"],
-                quantity=int(row["quantity"]) if row.get("quantity") else None,
-                cost_basis=float(row["cost_basis"]) if row.get("cost_basis") else None,
+                shares=int(row["shares"]) if row.get("shares") else None,
+                cost_price=float(row["cost_price"]) if row.get("cost_price") else None,
+                sector=row.get("sector") or None,
             )
             for row in holdings_rows
         ],
