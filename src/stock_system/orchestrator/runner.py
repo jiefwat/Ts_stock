@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import importlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -26,12 +26,33 @@ def run_module(module_name: str, profile: str, base_dir: Path | str) -> dict[str
     runner = resolve_runner(module_name)
     result = runner(profile=profile, base_dir=resolved_base_dir)
 
-    store = StateStore(resolved_base_dir)
-    run_id = result.get("run_id")
-    if run_id:
-        store.write_run_status(module_name, str(run_id), result)
+    status_payload = _status_payload(result)
+    run_id = status_payload.get("run_id")
 
-    if result.get("status") in _LATEST_SUCCESS_STATUSES:
-        store.write_latest_success(module_name, result)
+    store = StateStore(resolved_base_dir)
+    if run_id:
+        store.write_run_status(module_name, str(run_id), status_payload)
+
+    if status_payload.get("status") in _LATEST_SUCCESS_STATUSES:
+        store.write_latest_success(module_name, _latest_success_pointer(result, status_payload))
 
     return result
+
+
+def _status_payload(result: Mapping[str, Any]) -> dict[str, Any]:
+    status_payload = result.get("status", {})
+    if not isinstance(status_payload, Mapping):
+        raise TypeError("runner result must include a nested status mapping")
+    return dict(status_payload)
+
+
+def _latest_success_pointer(
+    result: Mapping[str, Any],
+    status_payload: Mapping[str, Any],
+) -> dict[str, Any]:
+    return {
+        "module": result.get("module", status_payload.get("module")),
+        "run_id": status_payload.get("run_id"),
+        "status": status_payload.get("status"),
+        "artifact_dir": result.get("artifact_dir"),
+    }
