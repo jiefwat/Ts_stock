@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+
+{% block title %}大盘看板 - Stock System{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-header">
+    <div>
+      <span class="eyebrow">Market Pulse</span>
+      <h2>{{ payload.summary.headline }}</h2>
+      <p>把市场修复节奏和题材强弱放在一张页里，页面只读产物，不直接嵌分析逻辑。</p>
+    </div>
+    <div class="status-pill">
+      <span>Risk</span>
+      <strong class="status-{{ payload.summary.risk_level }}">{{ payload.summary.risk_level }}</strong>
+    </div>
+  </div>
+
+  <div class="metric-grid">
+    {% set breadth_matches = payload.sections | selectattr("key", "equalto", "breadth") | list %}
+    {% set breadth = breadth_matches[0] if breadth_matches else none %}
+    <div class="metric">
+      <small>市场得分</small>
+      <strong>{{ payload.summary.score }}</strong>
+    </div>
+    <div class="metric">
+      <small>上涨家数</small>
+      <strong>{{ breadth.up_count if breadth else 0 }}</strong>
+    </div>
+    <div class="metric">
+      <small>下跌家数</small>
+      <strong>{{ breadth.down_count if breadth else 0 }}</strong>
+    </div>
+    <div class="metric">
+      <small>涨停 / 跌停</small>
+      <strong>{{ breadth.limit_up if breadth else 0 }} / {{ breadth.limit_down if breadth else 0 }}</strong>
+    </div>
+  </div>
+</section>
+
+{% set theme_matches = payload.sections | selectattr("key", "equalto", "themes") | list %}
+{% set themes = theme_matches[0] if theme_matches else none %}
+<section class="panel-grid">
+  <article class="panel">
+    <h3>强势主线</h3>
+    <div class="chips">
+      {% for leader in themes.leaders if themes %}
+      <span class="chip">{{ leader }}</span>
+      {% else %}
+      <span class="chip">等待首轮结果</span>
+      {% endfor %}
+    </div>
+  </article>
+  <article class="panel">
+    <h3>弱势分支</h3>
+    <div class="chips">
+      {% for laggard in themes.laggards if themes %}
+      <span class="chip">{{ laggard }}</span>
+      {% else %}
+      <span class="chip">暂无数据</span>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<div class="actions">
+  <form method="post" action="/actions/rerun/market_analysis">
+    <button class="button" type="submit">重跑到大盘模块</button>
+  </form>
+  <a class="button secondary" href="/run-center">查看运行中心</a>
+</div>
+{% endblock %}

@@ -8,8 +8,10 @@ from typing import Any
 
 import pytest
 
+from conftest import seed_sample_raw, seed_sample_run_outputs
+from stock_system.app.api_facade.service import read_latest_result
 from stock_system.orchestrator.registry import MODULE_REGISTRY
-from stock_system.orchestrator.runner import resolve_runner, run_module
+from stock_system.orchestrator.runner import resolve_runner, run_full_pipeline, run_module, run_pipeline_until
 from stock_system.orchestrator.scheduler import FULL_RUN_ORDER
 from stock_system.orchestrator.state_store import StateStore
 
@@ -205,3 +207,29 @@ def test_run_module_does_not_replace_latest_success_on_failed_rerun(
         "status": "success",
         "artifact_dir": str(tmp_path / "outputs/market_analysis/run-001"),
     }
+
+
+def test_run_full_pipeline_executes_foundation_modules(tmp_path: Path) -> None:
+    seed_sample_raw(tmp_path)
+
+    records = run_full_pipeline(profile="local", base_dir=tmp_path)
+
+    assert [record["module"] for record in records] == FULL_RUN_ORDER
+    assert (tmp_path / "data" / "outputs" / "portfolio_analysis").exists()
+
+
+def test_run_pipeline_until_executes_upstream_modules(tmp_path: Path) -> None:
+    seed_sample_raw(tmp_path)
+
+    records = run_pipeline_until("market_analysis", profile="local", base_dir=tmp_path)
+
+    assert [record["module"] for record in records] == ["data_ingestion", "market_analysis"]
+
+
+def test_read_latest_result_reads_result_json(tmp_path: Path) -> None:
+    seed_sample_run_outputs(tmp_path)
+
+    payload = read_latest_result(tmp_path, "market_analysis")
+
+    assert payload["module"] == "market_analysis"
+    assert payload["summary"]["headline"] == "市场修复中但分歧加大"

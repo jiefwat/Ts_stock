@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}运行中心 - Stock System{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-header">
+    <div>
+      <span class="eyebrow">Run Center</span>
+      <h2>模块运行状态一屏收口</h2>
+      <p>这里展示 orchestrator 已经落盘的状态，页面层只读取最新产物和状态，不直接碰分析内部实现。</p>
+    </div>
+    <div class="status-pill">
+      <span>Modules</span>
+      <strong>{{ statuses | length }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="panel-grid">
+  {% for status in statuses %}
+  <article class="panel">
+    <h3>{{ status.module }}</h3>
+    <p class="footnote">run_id: {{ status.run_id }}</p>
+    <p class="status-pill">
+      <span>状态</span>
+      <strong class="status-{{ status.status }}">{{ status.status }}</strong>
+    </p>
+    <div class="actions">
+      <form method="post" action="/actions/rerun/{{ status.module }}">
+        <button class="button" type="submit">重跑到这里</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

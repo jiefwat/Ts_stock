@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block title %}持仓处置台 - Stock System{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-header">
+    <div>
+      <span class="eyebrow">Portfolio Desk</span>
+      <h2>{{ payload.summary.headline }}</h2>
+      <p>先看高优先级动作，再看账户概览。后续你单独优化持仓模块时，不会碰到大盘模块实现。</p>
+    </div>
+    <div class="status-pill">
+      <span>Focus Actions</span>
+      <strong>{{ payload.summary.focus_action_count if payload.summary.focus_action_count is defined else 0 }}</strong>
+    </div>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric">
+      <small>处置得分</small>
+      <strong>{{ payload.summary.score }}</strong>
+    </div>
+    <div class="metric">
+      <small>风险等级</small>
+      <strong>{{ payload.summary.risk_level }}</strong>
+    </div>
+    {% set account_matches = payload.sections | selectattr("key", "equalto", "account") | list %}
+    {% set account = account_matches[0] if account_matches else none %}
+    <div class="metric">
+      <small>持仓数</small>
+      <strong>{{ account.holding_count if account else 0 }}</strong>
+    </div>
+    <div class="metric">
+      <small>关注动作</small>
+      <strong>{{ account.focus_action_count if account else 0 }}</strong>
+    </div>
+  </div>
+</section>
+
+{% set holdings_matches = payload.sections | selectattr("key", "equalto", "holdings") | list %}
+{% set holdings = holdings_matches[0] if holdings_matches else none %}
+<section class="table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>代码</th>
+        <th>名称</th>
+        <th>主题对齐</th>
+        <th>浮盈%</th>
+        <th>动作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in holdings.rows if holdings %}
+      <tr>
+        <td>{{ row.code }}</td>
+        <td>{{ row.name }}</td>
+        <td>{{ row.theme_alignment }}</td>
+        <td>{{ row.pnl_pct }}</td>
+        <td>{{ row.action_label }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5">还没有持仓分析产物，先运行一次基础流水线。</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="actions">
+  <form method="post" action="/actions/rerun/portfolio_analysis">
+    <button class="button" type="submit">重跑到持仓模块</button>
+  </form>
+  <a class="button secondary" href="/run-center">查看运行中心</a>
+</div>
+{% endblock %}

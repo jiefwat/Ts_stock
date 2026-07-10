@@ -1,5 +1,6 @@
 import subprocess
 import shutil
+import json
 from pathlib import Path
 
 import pytest
@@ -36,7 +37,7 @@ def test_module_cli_help_runs(tmp_path: Path):
     )
 
     assert "usage:" in result.stdout.lower()
-    assert "bootstrap stub" in result.stdout.lower()
+    assert "stock-system" in result.stdout.lower()
 
 
 def test_console_script_help_runs(tmp_path: Path):
@@ -56,12 +57,20 @@ def test_console_script_help_runs(tmp_path: Path):
 def test_full_run_stays_in_bootstrap_scope(tmp_path: Path):
     venv_dir = _bootstrap_venv(tmp_path)
     console_script = venv_dir / "bin" / "stock-system"
+    workdir = tmp_path / "demo-workdir"
 
     result = subprocess.run(
-        [str(console_script), "full-run", "--profile", "local"],
+        [str(console_script), "full-run", "--profile", "local", "--base-dir", str(workdir)],
         check=True,
         capture_output=True,
         text=True,
+        cwd=Path(__file__).resolve().parents[1],
     )
 
-    assert "bootstrap stub" in result.stdout.lower()
+    payload = json.loads(result.stdout)
+    assert [record["module"] for record in payload["records"]] == [
+        "data_ingestion",
+        "market_analysis",
+        "portfolio_analysis",
+    ]
+    assert (workdir / "data" / "outputs" / "portfolio_analysis").exists()
