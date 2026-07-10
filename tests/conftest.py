@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -9,6 +8,3 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
-
-existing = os.environ.get("PYTHONPATH")
-os.environ["PYTHONPATH"] = str(SRC) if not existing else f"{SRC}{os.pathsep}{existing}"
