@@ -16,7 +16,7 @@ if str(SRC) not in sys.path:
 def seed_sample_raw(base_dir: Path) -> Path:
     source = Path(__file__).resolve().parents[1] / "data" / "raw" / "sample"
     target = base_dir / "raw" / "sample"
-    shutil.copytree(source, target)
+    shutil.copytree(source, target, dirs_exist_ok=True)
     return target
 
 

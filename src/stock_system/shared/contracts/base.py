@@ -5,6 +5,12 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
+class WarningItem(BaseModel):
+    code: str
+    message: str
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
 class BaseResult(BaseModel):
     contract_version: str = "1.0"
     module: str
@@ -15,8 +21,8 @@ class BaseResult(BaseModel):
     summary: dict[str, Any] = Field(default_factory=dict)
     sections: list[dict[str, Any]] = Field(default_factory=list)
     actions: list[dict[str, Any]] = Field(default_factory=list)
-    warnings: list[str] = Field(default_factory=list)
-    artifacts: dict[str, Any] = Field(default_factory=dict)
+    warnings: list[WarningItem] = Field(default_factory=list)
+    artifacts: dict[str, str] = Field(default_factory=dict)
 
 
 class ModuleStatus(BaseModel):
@@ -24,7 +30,7 @@ class ModuleStatus(BaseModel):
     module: str
     run_id: str
     status: Literal["pending", "running", "success", "failed", "degraded"]
-    started_at: str | None = None
+    started_at: str
     ended_at: str | None = None
     duration_ms: int | None = None
     data_freshness: str | None = None
